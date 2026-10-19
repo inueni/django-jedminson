@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-jedminson"
-version = "0.1.0"
+version = "0.1.1"
 description = "JSON Schema form field for Django admin, powered by Jedison"
 readme = "README.md"
 requires-python = ">=3.10"

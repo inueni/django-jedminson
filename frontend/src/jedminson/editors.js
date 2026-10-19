@@ -78,7 +78,10 @@ class FieldsetObject extends Jedison.EditorObject {
                 instance.ui.presentationOwner = this.instance
                 instance.ui.presentationGroup = this.groups[index]
                 containers.push(control.container)
-                this.theme.setRequired(control, Boolean(instance.schema['x-jedminson-required']))
+                const parent = instance.parent
+                const key = instance.getKey()
+                const required = parent?.isRequired?.(key) || parent?.originalSchema.required?.includes(key)
+                this.theme.setRequired(control, Boolean(required))
 
                 if (this.disabled || this.instance.isReadOnly()) {
                     instance.ui.disable()

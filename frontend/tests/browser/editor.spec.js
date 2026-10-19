@@ -102,7 +102,34 @@ test('nested array actions stay within their owning containers', async ({page}) 
 
 test('conditional branches and new array items retain independent controls and values', async ({page}) => {
     await ready(page, '/conditional/')
-    await page.getByLabel('Mode', {exact: true}).selectOption('advanced')
+    const initial = await documentValue(page)
+    const modeLabel = page.locator('label').filter({hasText: /^Mode$/})
+    const noteLabel = page.locator('label').filter({hasText: /^Note$/})
+    const rowsLabel = page.getByText('Rows', {exact: true})
+    await expect(modeLabel).toHaveClass(/\brequired\b/)
+    await expect(noteLabel).not.toHaveClass(/\brequired\b/)
+    await expect(rowsLabel).not.toHaveClass(/\brequired\b/)
+
+    for (const mode of ['advanced', 'simple', 'advanced']) {
+        await page.getByLabel('Mode', {exact: true}).selectOption(mode)
+        await expect(modeLabel).toHaveClass(/\brequired\b/)
+
+        if (mode === 'advanced') {
+            await expect(noteLabel).toHaveClass(/\brequired\b/)
+            await expect(rowsLabel).toHaveClass(/\brequired\b/)
+        }
+
+        else {
+            await expect(noteLabel).not.toHaveClass(/\brequired\b/)
+            await expect(rowsLabel).not.toHaveClass(/\brequired\b/)
+        }
+
+        await expect(page.getByLabel('Note', {exact: true})).toHaveValue(initial.note)
+        expect((await documentValue(page)).rows).toEqual(initial.rows)
+    }
+
+    await expand(list(page, '#/rows'), 0)
+    await expect(page.locator('label').filter({hasText: /^Row name$/}).first()).toHaveClass(/\brequired\b/)
     await expect(page.getByLabel('Threshold', {exact: true})).toHaveCount(0)
     await expect(page.getByLabel('Detail', {exact: true})).toHaveValue('auto')
     const rows = list(page, '#/rows')

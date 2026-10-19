@@ -321,10 +321,6 @@ class DisplayCompiler:
             else:
                 copy[key] = deepcopy(value)
 
-        for name, child in copy.get('properties', {}).items():
-            if isinstance(child, dict):
-                child['x-jedminson-required'] = name in copy.get('required', [])
-
         schema_type = copy.get('type')
 
         if isinstance(schema_type, str) and schema_type in ('string', 'number', 'integer'):

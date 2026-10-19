@@ -133,7 +133,7 @@ class ConditionalForm(JedminsonForm):
             }},
         },
         'if': {'required': ['mode'], 'properties': {'mode': {'const': 'advanced'}}},
-        'then': {'required': ['detail'], 'properties': {'detail': {
+        'then': {'required': ['detail', 'note', 'rows'], 'properties': {'detail': {
             'type': 'string', 'title': 'Detail', 'default': 'auto', 'minLength': 1,
         }}},
         'else': {'properties': {'threshold': {'type': 'number', 'title': 'Threshold', 'default': 0.5}}},

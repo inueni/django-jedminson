@@ -100,7 +100,7 @@ fields go, without changing that schema.
 
 ## Current scope
 
-Version 0.1.0 is Beta and supports stock Django admin. It handles scalar fields,
+Version 0.1.1 is Beta and supports stock Django admin. It handles scalar fields,
 objects, nested arrays and conditional fields.
 
 Not every valid JSON Schema can be rendered. Avoid unusual property names for now:
