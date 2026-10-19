@@ -1,0 +1,1 @@
+{% if errors %}<ul class="{{ error_class }}"{% if errors.field_id %} id="{{ errors.field_id }}_error"{% endif %}>{% for error in errors.as_data %}<li>{% if error.code == schema_validation_code and error.params.schema_errors %}<span class="jedminson-schema-error">{{ error.messages|first }}</span>{% else %}{{ error.messages|first }}{% endif %}</li>{% endfor %}</ul>{% endif %}

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-jedminson"
+version = "0.1.0"
+description = "JSON Schema form field for Django admin, powered by Jedison"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Frodx"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "django>=5.2",
+    "jsonschema>=4.25.1"
+]
+
+[project.urls]
+Repository = "https://github.com/inueni/django-jedminson"
+Issues = "https://github.com/inueni/django-jedminson/issues"
+
+[tool.hatch.build]
+artifacts = ["/jedminson/static/jedminson/**"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["jedminson"]
+
+[tool.hatch.build.targets.sdist]
+include = ["jedminson/", "frontend/", "tests/", "pyproject.toml", "README.md", "LICENSE"]

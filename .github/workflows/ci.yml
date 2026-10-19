@@ -1,0 +1,247 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and verify distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Build distributions
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build --sdist --wheel --outdir dist
+      - name: Rebuild wheel from source archive without Node
+        run: |
+          python -m venv "$RUNNER_TEMP/sdist-build"
+          "$RUNNER_TEMP/sdist-build/bin/python" -m pip install --upgrade build
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/source"
+          PATH="$RUNNER_TEMP/sdist-build/bin" "$RUNNER_TEMP/sdist-build/bin/python" -c 'import shutil; assert shutil.which("node") is None'
+          PATH="$RUNNER_TEMP/sdist-build/bin" "$RUNNER_TEMP/sdist-build/bin/python" -m build --wheel --outdir "$RUNNER_TEMP/rebuilt" "$RUNNER_TEMP"/source/*
+      - name: Verify archives
+        run: |
+          python -m twine check dist/* "$RUNNER_TEMP"/rebuilt/*.whl
+          python - <<'PY'
+          import os
+          import tarfile
+          import tomllib
+          from email.parser import BytesParser
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          project = tomllib.loads(Path('pyproject.toml').read_text())['project']
+          expected = {
+              path.as_posix(): path.read_bytes()
+              for path in Path('jedminson').rglob('*')
+              if path.is_file() and '__pycache__' not in path.parts
+          }
+          wheel_path, = Path('dist').glob('*.whl')
+          sdist_path, = Path('dist').glob('*.tar.gz')
+          rebuilt_path, = (Path(os.environ['RUNNER_TEMP']) / 'rebuilt').glob('*.whl')
+
+          for path in (wheel_path, rebuilt_path):
+              with ZipFile(path) as archive:
+                  payload = {name: archive.read(name) for name in archive.namelist() if not name.endswith('/')}
+
+              assert {name: data for name, data in payload.items() if name.startswith('jedminson/')} == expected
+              assert all(name.startswith('jedminson/') or '.dist-info/' in name for name in payload)
+              metadata_name, = [name for name in payload if name.endswith('.dist-info/METADATA')]
+              metadata = BytesParser().parsebytes(payload[metadata_name])
+              assert metadata['Name'] == project['name']
+              assert metadata['Version'] == project['version']
+              assert metadata['License-Expression'] == project['license']
+              license_name, = [name for name in payload if name.endswith('.dist-info/licenses/LICENSE')]
+              assert payload[license_name] == Path('LICENSE').read_bytes()
+
+          with tarfile.open(sdist_path) as archive:
+              source = {
+                  member.name.split('/', 1)[1]: archive.extractfile(member).read()
+                  for member in archive.getmembers() if member.isfile()
+              }
+
+          assert {name: data for name, data in source.items() if name.startswith('jedminson/')} == expected
+          assert source['LICENSE'] == Path('LICENSE').read_bytes()
+          assert source['frontend/package-lock.json'] == Path('frontend/package-lock.json').read_bytes()
+          assert not any({'node_modules', '__pycache__', 'build', '.venv'} & set(Path(name).parts) for name in source)
+          assert Path('frontend/node_modules/jedison/LICENSE').read_bytes() in expected['jedminson/static/jedminson/jedminson.js']
+          print(f'Verified {len(expected)} package files in both wheels and the source archive.')
+          PY
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload frontend assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-assets
+          path: jedminson/static/jedminson/
+          if-no-files-found: error
+          retention-days: 3
+
+  python:
+    name: Python ${{ matrix.python }} / ${{ matrix.django == 'Django' && 'Django latest' || matrix.django }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.10", django: "Django~=5.2.0"}
+          - {python: "3.11", django: "Django~=5.2.0"}
+          - {python: "3.12", django: "Django~=5.2.0"}
+          - {python: "3.13", django: "Django~=5.2.0"}
+          - {python: "3.14", django: "Django~=5.2.0"}
+          - {python: "3.12", django: "Django~=6.0.0"}
+          - {python: "3.13", django: "Django~=6.0.0"}
+          - {python: "3.14", django: "Django~=6.0.0"}
+          - {python: "3.12", django: "Django~=6.1.0"}
+          - {python: "3.13", django: "Django~=6.1.0"}
+          - {python: "3.14", django: "Django~=6.1.0"}
+          - {python: "3.10", django: "Django==5.2.0", jsonschema: "jsonschema==4.25.1"}
+          - {python: "3.14", django: "Django"}
+    env:
+      DJANGO_SPEC: ${{ matrix.django }}
+      JSONSCHEMA_SPEC: ${{ matrix.jsonschema || 'jsonschema>=4.25.1' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+      - name: Install wheel and dependencies
+        run: |
+          python -m pip install --upgrade "$RUNNER_TEMP"/dist/*.whl "$DJANGO_SPEC" "$JSONSCHEMA_SPEC"
+          python -m pip check
+          python -m pip freeze
+      - name: Run installed-wheel tests outside checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir jedminson-tests
+          cp -R "$GITHUB_WORKSPACE/tests" jedminson-tests/tests
+          cd jedminson-tests
+          python - <<'PY'
+          import sys
+          from importlib.metadata import version
+          from pathlib import Path
+          import jedminson
+
+          location = Path(jedminson.__file__).resolve()
+          assert location.is_relative_to(Path(sys.prefix).resolve()), location
+          print(sys.version)
+          print(f'Jedminson: {location}; Django: {version("django")}; jsonschema: {version("jsonschema")}')
+          PY
+          python -Wd -m django test tests --settings=tests.settings
+
+  browser:
+    name: Browser / ${{ matrix.django == 'Django' && 'Django latest' || matrix.django }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        django: ["Django~=5.2.0", "Django~=6.0.0", "Django~=6.1.0", "Django"]
+    env:
+      DJANGO_SPEC: ${{ matrix.django }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-assets
+          path: jedminson/static/jedminson
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade "$RUNNER_TEMP"/dist/*.whl "$DJANGO_SPEC"
+          python -m pip check
+          python -m django --version
+      - name: Install browser dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run browser workflows
+        working-directory: frontend
+        run: npx playwright test
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-${{ strategy.job-index }}
+          path: |
+            frontend/build/playwright-report/
+            frontend/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  lint:
+    name: Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install ruff==0.17.0
+      - run: ruff check jedminson tests scripts frontend/tests/browser/serve.py
+
+  passed:
+    name: CI passed
+    needs: [build, python, browser, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to pass
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+        run: |
+          test "$BUILD_RESULT" = success
+          test "$PYTHON_RESULT" = success
+          test "$BROWSER_RESULT" = success
+          test "$LINT_RESULT" = success

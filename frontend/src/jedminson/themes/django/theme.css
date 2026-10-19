@@ -1,0 +1,86 @@
+.form-row:has(.jedminson-editor:where([data-jedminson-theme="django"])) { padding: 0; border-bottom: 0; }
+.flex-container:has(> .jedminson-editor:where([data-jedminson-theme="django"])) > label { display: none; }
+.form-row:has(.jedminson-editor:where([data-jedminson-theme="django"])):not(:has(.jedminson-editor > .errornote)) .errorlist li:has(> .jedminson-schema-error) { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-loading-message { margin: 0; color: var(--body-quiet-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-loading-label { opacity: .6; margin-left: .25rem; font-weight: 300; }
+.jedminson-editor:where([data-jedminson-theme="django"]) { --label-width: 170px; width: 100%; font-size: 0.8125rem; }
+.wide .jedminson-editor:where([data-jedminson-theme="django"]),
+.jedminson-editor:where([data-jedminson-theme="django"]) .wide { --label-width: 210px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) :is(input, select, textarea):not([aria-invalid="true"]) { border-color: var(--border-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error-fg); }
+.jedminson-editor:where([data-jedminson-theme="django"]) fieldset { border: 0; padding: 0; min-width: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) :is(.admin-fieldset:last-child > fieldset, .admin-root-fields:last-child) { margin-bottom: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-layout > fieldset > legend:not(.admin-item-bar) { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) legend label { float: none; width: auto; margin: 0 !important; font-weight: normal; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-editor-legend-left { display: flex; align-items: center; min-width: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-editor-legend-right { margin-left: auto; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .form-row { padding: 10px; border-bottom: 1px solid var(--hairline-color); overflow: visible; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-root-fields > .form-row + .form-row { margin-top: 30px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-row { display: flex; align-items: flex-start; gap: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .form-row > .admin-row { width: 100%; max-width: 100%; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-row > label { box-sizing: border-box; flex: 0 0 var(--label-width); width: var(--label-width); color: var(--body-quiet-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) label.required { font-weight: bold; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-input { flex: 1; min-width: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-input > :is(input, select, textarea) { display: block; }
+/* Django's content-box inputs add 12px padding and 2px border to their width. */
+.jedminson-editor:where([data-jedminson-theme="django"]) input.vTextField { max-width: calc(100% - 14px); }
+.jedminson-editor:where([data-jedminson-theme="django"]) textarea { box-sizing: border-box; width: 100%; min-height: 100px; resize: vertical; }
+.jedminson-editor:where([data-jedminson-theme="django"]) select { max-width: 100%; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .help { display: block; margin: 6px 0 0; padding: 0; color: var(--body-quiet-color); font-size: 0.6875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .help:empty { display: none !important; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .errorlist:empty { display: none; }
+form .jedminson-editor:where([data-jedminson-theme="django"]) :is(ul, div).errorlist { margin: 0 0 6px; padding: 0; color: var(--error-fg); font-size: 0.8125rem; line-height: 1.25rem; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .errorlist > :is(li, .jedi-error-message) { margin: 0; padding: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .errorlist > :is(li, .jedi-error-message) + :is(li, .jedi-error-message) { margin-top: 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item { margin-bottom: 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item > .jedi-actions-slot:not(:has(button)) { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-primitive-index { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:has(> .jedi-array-item-body > .form-row) { display: flex; width: fit-content; max-width: 100%; background: var(--hairline-color); border-block: 1px solid var(--hairline-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:has(> .jedi-array-item-body > .form-row) > .admin-primitive-index { display: flex; align-items: center; justify-content: flex-end; width: 25px; padding-right: 10px; flex-shrink: 0; font-weight: 600; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:has(> .jedi-array-item-body > .form-row) > .jedi-actions-slot { display: flex; order: 2; flex-shrink: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:has(> .jedi-array-item-body > .form-row) .jedi-array-actions-slot { display: flex; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:has(> .jedi-array-item-body > .form-row) .jedi-btn-group { display: flex; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item-body:has(> .form-row) { min-width: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item-body > .form-row { padding: 5px 10px; border: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item-body > .form-row > .admin-row > label { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list legend { box-sizing: border-box; flex: 0 0 var(--label-width); width: var(--label-width); padding: 4px 10px 0 0; color: var(--body-quiet-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list legend label { padding: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list .help:not(:empty) { margin: 0 0 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list .checkbox-row + .checkbox-row { margin-top: 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list .checkbox-row { gap: 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list input[type="checkbox"] { margin: 2px 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list .vCheckboxLabel { flex: none; width: auto; margin: 0; padding: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-bar { display: flex; align-items: stretch; box-sizing: border-box; width: 100%; padding: 0; border: 1px solid var(--hairline-color); background: var(--hairline-color); color: var(--body-fg); font-size: 0.8125rem; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-bar .jedi-editor-legend-left { align-items: stretch; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-bar label { display: flex; align-items: stretch; min-width: 0; padding: 0; font: inherit; color: inherit; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-index { display: flex; align-items: center; justify-content: flex-end; width: 25px; padding-right: 10px; font-weight: 600; flex-shrink: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-label { padding: 10px; font-weight: 400; overflow-wrap: anywhere; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-bar .jedi-btn-group { display: flex; margin-left: auto; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-item-bar + .jedi-collapse { border-left: 1px solid var(--hairline-color); border-right: 1px solid var(--hairline-color); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-collapse-toggle { transform: none !important; background: transparent; color: inherit; border: 0; padding: 0 0 0 8px; margin-right: 5px; font-family: inherit; font-size: 10px; cursor: pointer; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-collapse-toggle::before { content: '▼'; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-collapse-toggle.collapsed::before { content: '▶'; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-icon { display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--button-bg); width: 32px; padding: 0; cursor: pointer; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-icon svg { width: 20px; height: 20px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-icon:hover:not(:disabled) { background: var(--hairline-color); color: var(--button-hover-bg); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-icon:disabled { color: var(--object-tools-bg); cursor: default; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-delete { order: 3; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-delete:not(:disabled) { color: var(--delete-button-bg); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-delete:hover:not(:disabled) { color: var(--delete-button-hover-bg); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-up { order: 1; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-down { order: 2; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-add { display: block; padding: 0 0 0 16px; border: 0; background: url("../admin/img/icon-addlink.svg") 0 1px no-repeat; color: var(--link-fg); font-family: inherit; font-size: 0.75rem; cursor: pointer; }
+/* Help, validation messages, items and actions share the same array flow. */
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-array-body { display: flex; flex-direction: column; gap: 6px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .admin-array-body > :is(.help, .errorlist) { margin: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-children-slot:empty { display: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-item:last-child { margin-bottom: 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedi-array-footer { padding: 6px 0 0; }
+.jedminson-editor:where([data-jedminson-theme="django"]) :is(button, summary):focus-visible { outline: 2px solid var(--link-fg); outline-offset: 3px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (max-width: 767px) {
+    .jedminson-editor:where([data-jedminson-theme="django"]) .admin-row { flex-direction: column; }
+    .jedminson-editor:where([data-jedminson-theme="django"]) .admin-row > label { flex: auto; width: auto; padding-bottom: 10px; }
+    .jedminson-editor:where([data-jedminson-theme="django"]) .admin-input { width: 100%; }
+    .jedminson-editor:where([data-jedminson-theme="django"]) .admin-checkbox-list legend { flex: auto; width: auto; padding-bottom: 10px; }
+}

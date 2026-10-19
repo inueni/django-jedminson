@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jedminson browser fixture</title>
+    <link rel="stylesheet" href="{% static 'admin/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'admin/css/responsive.css' %}">
+    {% if formset %}{{ formset.media }}{% else %}{{ form.media }}{% endif %}
+    <style>body { padding: 20px; } .empty-form { display: none; }</style>
+</head>
+<body>
+    <h1>Jedminson browser fixture</h1>
+    <p id="form-status" role="status">{% if cleaned is not None %}Saved{% elif submitted %}Rejected{% else %}Ready{% endif %}</p>
+    {% if cleaned is not None %}{{ cleaned|json_script:'cleaned-data' }}{% endif %}
+    <form method="post" class="aligned">
+        {% csrf_token %}
+        {% if formset %}
+            {{ formset.management_form }}
+            {{ formset.non_form_errors }}
+            <div id="inline-forms">
+                {% for inline in formset %}
+                    <div class="inline-form" id="inline-{{ forloop.counter0 }}">
+                        {% include "fields.html" with form=inline %}
+                        <button type="button" data-remove>Remove row</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="empty-form" id="inline-empty">
+                {% include "fields.html" with form=formset.empty_form %}
+                <button type="button" data-remove>Remove row</button>
+            </div>
+            <button type="button" id="add-row">Add row</button>
+        {% else %}
+            {% include "fields.html" %}
+        {% endif %}
+        <button type="submit">Save</button>
+    </form>
+    {% if formset %}
+        <script src="/inline.js" defer></script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% load i18n %}
+<div class="jedminson-editor"
+     id="{{ widget.input_id }}_editor"
+     data-jedminson-theme="{{ widget.theme }}"
+     aria-busy="true">
+    <div class="jedminson-loading">
+        {% if widget.theme == "django" %}
+            <div inert aria-hidden="true">
+                {% for fieldset in widget.loading_fieldsets %}
+                    {% if fieldset.title %}
+                        <div class="admin-fieldset {{ fieldset.classes|join:' ' }}">
+                            <fieldset class="module aligned{% if fieldset.enableCollapseToggle %} collapse{% endif %}">
+                                {% if fieldset.enableCollapseToggle %}
+                                    <details{% if not fieldset.startCollapsed %} open{% endif %}>
+                                        <summary> <h2 class="fieldset-heading">{{ fieldset.title }}</h2>{% if fieldset.startCollapsed %} <span class="jedminson-loading-label">{% translate "Loading editor…" %}</span>{% endif %}</summary>
+                                        {% if not fieldset.startCollapsed %}
+                                            <p class="form-row jedminson-loading-message">{% translate "Loading editor…" %}</p>
+                                        {% endif %}
+                                    </details>
+                                {% else %}
+                                    <h2 class="fieldset-heading">{{ fieldset.title }}</h2>
+                                    <p class="form-row jedminson-loading-message">{% translate "Loading editor…" %}</p>
+                                {% endif %}
+                            </fieldset>
+                        </div>
+                    {% else %}
+                        <fieldset class="jedi-editor-fieldset jedi-children-slot admin-root-fields module aligned {{ fieldset.classes|join:' ' }}">
+                            <p class="form-row jedminson-loading-message">{% translate "Loading editor…" %}</p>
+                        </fieldset>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <p class="visually-hidden" role="status">{% translate "Loading editor…" %}</p>
+        {% else %}
+            <p class="form-row jedminson-loading-message" role="status">{% translate "Loading editor…" %}</p>
+        {% endif %}
+    </div>
+</div>
+{{ widget.config_script }}
+<input type="hidden"
+       name="{{ widget.name }}"
+       id="{{ widget.input_id }}"
+       value="{{ widget.value|default_if_none:'' }}">
