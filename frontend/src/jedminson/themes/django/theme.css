@@ -15,6 +15,13 @@
 .jedminson-editor:where([data-jedminson-theme="django"]) .jedi-editor-legend-left { display: flex; align-items: center; min-width: 0; }
 .jedminson-editor:where([data-jedminson-theme="django"]) .jedi-editor-legend-right { margin-left: auto; }
 .jedminson-editor:where([data-jedminson-theme="django"]) .form-row { padding: 10px; border-bottom: 1px solid var(--hairline-color); overflow: visible; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice { --notice-info-color: light-dark(#006fc9, #62b0ff); position: relative; margin: 8px 10px; padding: 8px 10px; padding-inline-start: 32px; background: color-mix(in srgb, var(--notice-info-color) 20%, var(--body-bg)); color: var(--body-fg); line-height: 1.45; overflow-wrap: anywhere; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice > p { margin: 0; padding: 0; font: inherit; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice > strong + p { margin-top: 4px; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice[data-variant="warning"] { background-color: var(--message-warning-bg); }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice::before { content: ''; position: absolute; inset-block-start: 10px; inset-inline-start: 10px; width: 14px; height: 14px; background: var(--notice-info-color); mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M8%201a7%207%200%201%200%200%2014%207%207%200%200%200%200-14ZM8%204a1%201%200%201%200%200%202%201%201%200%200%200%200-2ZM7%207h2v5H7Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-notice[data-variant="warning"]::before { background: url("../admin/img/icon-alert.svg") center / contain no-repeat; mask: none; }
+.jedminson-editor:where([data-jedminson-theme="django"]) .jedminson-field-notice { box-sizing: border-box; width: fit-content; max-width: min(100%, 75ch); margin: 8px 0; }
 .jedminson-editor:where([data-jedminson-theme="django"]) .admin-root-fields > .form-row + .form-row { margin-top: 30px; }
 .jedminson-editor:where([data-jedminson-theme="django"]) .admin-row { display: flex; align-items: flex-start; gap: 0; }
 .jedminson-editor:where([data-jedminson-theme="django"]) .form-row > .admin-row { width: 100%; max-width: 100%; }

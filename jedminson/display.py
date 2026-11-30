@@ -6,7 +6,10 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.encoding import force_str
 from django.utils.functional import Promise
+from jsonschema import Draft7Validator
+from jsonschema.exceptions import SchemaError
 
 # These are schema-valued JSON Schema positions, not literal instance data.
 _SCHEMA_MAPS = ('properties', 'patternProperties', 'definitions', '$defs', 'dependentSchemas')
@@ -59,6 +62,7 @@ class Control(BaseDisplay):
     sortable: bool | None = None
     items: list | None = None
     item_label_source: str | None = None
+    notice: dict | None = None
 
     def validate(self) -> None:
         if not isinstance(self.path, str):
@@ -91,6 +95,20 @@ class Control(BaseDisplay):
         if array_options and (not types or any(value != 'array' for value in types)):
             raise ImproperlyConfigured('items, sortable and item_label_source require an array schema in every branch.')
 
+        notice = None
+
+        if self.notice is not None:
+            if not isinstance(self.notice, dict):
+                raise ImproperlyConfigured('notice must be a dictionary.')
+
+            options = self.notice.copy()
+            placement = options.pop('placement', 'after')
+
+            if placement not in ('before', 'after'):
+                raise ImproperlyConfigured('Notice placement must be before or after.')
+
+            notice = {**Notice(**options).render_options(), 'placement': placement}
+
         item_contexts = []
 
         for target in targets:
@@ -108,6 +126,9 @@ class Control(BaseDisplay):
             if self.item_label_source is not None:
                 node['x-jedminson-item-label'] = compiler.selector(self.item_label_source)
 
+            if notice is not None:
+                node['x-jedminson-notice'] = notice
+
             # Constraint-only overlays inherit the base item's compiled display.
             if self.items is not None and node.get('type') == 'array':
                 item_schema = node.get('items')
@@ -124,6 +145,45 @@ class Control(BaseDisplay):
             compiler.compile_children(self.items, item_context)
 
         return {'selector': selector}
+
+
+@dataclass(slots=True, kw_only=True)
+class Notice(BaseDisplay):
+    text: str
+    title: str | None = None
+    when: dict | bool | None = None
+    variant: str = 'info'
+
+    def validate(self) -> None:
+        self.validate_text(self.title, 'title')
+        self.validate_text(self.text, 'text')
+
+        if not self.text:
+            raise ImproperlyConfigured('Notice text is required.')
+
+        if self.variant not in ('info', 'warning'):
+            raise ImproperlyConfigured('Notice variant must be info or warning.')
+
+        if self.when is not None:
+            try:
+                Draft7Validator.check_schema(self.when)
+
+            except SchemaError as error:
+                raise ImproperlyConfigured(f'Invalid notice condition: {error.message}') from error
+
+    def compile(self, context: CompilationContext) -> dict:
+        if context.scope.get('type') != 'object':
+            raise ImproperlyConfigured('Notices require an object layout.')
+
+        return {'notice': self.render_options()}
+
+    def render_options(self) -> dict:
+        return {
+            'title': force_str(self.title or ''),
+            'text': force_str(self.text),
+            'when': deepcopy(self.when),
+            'variant': self.variant,
+        }
 
 
 @dataclass(slots=True, kw_only=True)
@@ -243,11 +303,14 @@ class DisplayCompiler:
                 elif node_type == 'fieldset':
                     value = Fieldset(**options)
 
+                elif node_type == 'notice':
+                    value = Notice(**options)
+
                 else:
                     raise ImproperlyConfigured(f'Unsupported display type: {node_type!r}.')
 
-            if not isinstance(value, (Control, Fieldset)):
-                raise ImproperlyConfigured('Display children must be control/fieldset dictionaries or instances.')
+            if not isinstance(value, (Control, Fieldset, Notice)):
+                raise ImproperlyConfigured('Display children must be control, fieldset, or notice dictionaries or instances.')
 
             if isinstance(value, Fieldset) and not allow_fieldset:
                 raise ImproperlyConfigured('Fieldsets are allowed only at the top level of display.')
@@ -270,7 +333,7 @@ class DisplayCompiler:
             if isinstance(node, Fieldset):
                 groups.append(result)
 
-            elif not result['selector']['path'] and not result['selector']['document']:
+            elif isinstance(node, Control) and not result['selector']['path'] and not result['selector']['document']:
                 if len(values) != 1:
                     raise ImproperlyConfigured(f'{child_context.location}: A whole-value control must be the only control in its scope.')
 
@@ -282,7 +345,8 @@ class DisplayCompiler:
                 groups[-1]['fields'].append(result)
 
         whole_value_groups = [group for group in groups if any(
-            not control['selector']['path'] and not control['selector']['document'] for control in group['fields']
+            'selector' in item and not item['selector']['path'] and not item['selector']['document']
+            for item in group['fields']
         )]
 
         if whole_value_groups:

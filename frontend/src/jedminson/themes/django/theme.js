@@ -18,6 +18,85 @@ export class DjangoAdminTheme extends Jedison.Theme {
         return message
     }
 
+    getNotice({title, text, when, variant}) {
+        const notice = document.createElement('div')
+        notice.className = 'jedminson-notice'
+        notice.dataset.variant = variant
+        notice.setAttribute('role', 'note')
+        notice.hidden = when !== null
+
+        if (title) {
+            const heading = document.createElement('strong')
+            heading.textContent = title
+            notice.appendChild(heading)
+        }
+
+        const body = document.createElement('p')
+        body.textContent = text
+        notice.appendChild(body)
+
+        return notice
+    }
+
+    attachNotice(control, definition, fieldId) {
+        const notice = this.getNotice(definition)
+        notice.id = fieldId + '-notice'
+        notice.classList.add('jedminson-field-notice')
+        let anchor = control.noticeAnchor ?? control.input ?? control.fieldset ?? control.childrenSlot
+        const description = control.description
+        const target = control.input ?? control.fieldset ?? control.container.querySelector(':scope > fieldset')
+
+        if (definition.placement === 'after' && anchor?.parentElement &&
+            description?.parentElement === anchor.parentElement &&
+            (anchor.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            anchor = description
+        }
+
+        if (anchor?.parentElement && control.container.contains(anchor.parentElement)) {
+            anchor[definition.placement](notice)
+        }
+
+        else if (definition.placement === 'before') {
+            control.container.prepend(notice)
+        }
+
+        else {
+            control.container.appendChild(notice)
+        }
+
+        return {notice, target}
+    }
+
+    setNoticeVisible({notice, target}, visible) {
+        notice.hidden = !visible
+
+        if (!target) {
+            return
+        }
+
+        const ids = new Set((target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean))
+
+        if (ids.has(notice.id) === visible) {
+            return
+        }
+
+        if (visible) {
+            ids.add(notice.id)
+        }
+
+        else {
+            ids.delete(notice.id)
+        }
+
+        if (ids.size) {
+            target.setAttribute('aria-describedby', [...ids].join(' '))
+        }
+
+        else {
+            target.removeAttribute('aria-describedby')
+        }
+    }
+
     getInputControl(config) {
         const control = super.getInputControl(config)
         control.input.classList.add(config.type === 'number' ? 'vIntegerField' : 'vTextField')
@@ -66,6 +145,7 @@ export class DjangoAdminTheme extends Jedison.Theme {
         row.className = 'flex-container checkbox-row'
         control.input.before(row)
         row.append(control.input, control.label)
+        control.noticeAnchor = row
         control.description.classList.add('help')
         control.messages.classList.add('errorlist')
 
@@ -224,6 +304,7 @@ export class DjangoAdminTheme extends Jedison.Theme {
         layout.append(control.legendText, field)
         field.appendChild(control.collapse)
         control.container.querySelector('fieldset').replaceChildren(layout)
+        control.noticeAnchor = control.collapse
 
         return control
     }
