@@ -98,6 +98,46 @@ display=[{
 The schema describes the data and its validation. `display` controls where the
 fields go, without changing that schema.
 
+### Notices
+
+Object layouts can place a notice above, below, or between controls by adding a
+`notice` item to `display` or to a fieldset's `fields` list. It takes plain `text`,
+an optional bold `title`, and a `variant` of `info` (the default) or `warning`.
+
+```python
+{
+    'type': 'notice',
+    'variant': 'warning',
+    'title': 'Connection enabled',
+    'text': 'Check that the URL is reachable before saving.',
+    'when': {
+        'type': 'object',
+        'required': ['enabled'],
+        'properties': {'enabled': {'const': True}},
+    },
+}
+```
+
+An optional `when` rule uses inline Draft 7 JSON Schema constraints. Jedminson
+evaluates the rule against the widget's current JSON value on load and as the
+user edits it. Rules are self-contained and use no `$ref` references. An omitted
+rule shows the notice at all times. Notices are presentation only.
+
+A control can also declare a `notice` with the same `text`, `title`, `variant`,
+and `when` options. The notice appears inside the field, either `before` or
+`after` its input. The default placement is `after`, below the input and any
+help text that follows it.
+
+```python
+{
+    'path': '/url',
+    'notice': {
+        'placement': 'before',
+        'text': 'Use an HTTPS URL that the integration can reach.',
+    },
+}
+```
+
 ## Current scope
 
 Version 0.1.1 is Beta and supports stock Django admin. It handles scalar fields,

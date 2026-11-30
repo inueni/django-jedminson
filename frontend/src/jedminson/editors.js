@@ -23,6 +23,10 @@ function documentInstance(instance) {
     return instance
 }
 
+function noticeMatches(definition, editor, value) {
+    return definition.when === null || editor.validator.getErrors(value, definition.when).length === 0
+}
+
 class FieldsetObject extends Jedison.EditorObject {
     displayInstance(selector) {
         const start = selector.document ? documentInstance(this.instance) : this.instance
@@ -61,6 +65,17 @@ class FieldsetObject extends Jedison.EditorObject {
             const containers = []
 
             for (const field of definition.fields) {
+                if (field.notice) {
+                    this.notices ??= new Map()
+
+                    if (!this.notices.has(field.notice)) {
+                        this.notices.set(field.notice, this.theme.getNotice(field.notice))
+                    }
+
+                    containers.push(this.notices.get(field.notice))
+                    continue
+                }
+
                 const instance = this.displayInstance(field.selector)
 
                 if (!instance?.ui || instance === this.instance) {
@@ -104,6 +119,12 @@ class FieldsetObject extends Jedison.EditorObject {
                 }
             })
         })
+    }
+
+    refreshNotices(value) {
+        for (const [definition, notice] of this.notices) {
+            notice.hidden = !noticeMatches(definition, this.instance.jedison, value)
+        }
     }
 }
 
@@ -244,6 +265,7 @@ export class EditorInteractions {
 
     install() {
         const instances = new Set(mountedInstances(this.editor.root))
+        let value
 
         for (const instance of this.bindings.keys()) {
             if (!instances.has(instance)) {
@@ -252,7 +274,25 @@ export class EditorInteractions {
         }
 
         for (const instance of instances) {
-            if (this.bindings.has(instance) || !instance.ui) {
+            const ui = instance.ui
+
+            if (ui.notices) {
+                value ??= this.editor.getValue()
+                ui.refreshNotices(value)
+            }
+
+            const definition = instance.schema['x-jedminson-notice']
+            const active = instance.activeInstance
+            const displaysInBranch = active?.schema['x-jedminson-notice'] && active.ui?.control.container.isConnected
+
+            // A mounted branch carries the layout options of its wrapper.
+            if (definition && !displaysInBranch) {
+                ui.attachedNotice ??= this.editor.theme.attachNotice(ui.control, definition, ui.getIdFromPath(instance.path))
+                const visible = noticeMatches(definition, this.editor, value ??= this.editor.getValue())
+                this.editor.theme.setNoticeVisible(ui.attachedNotice, visible)
+            }
+
+            if (this.bindings.has(instance)) {
                 continue
             }
 
